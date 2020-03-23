@@ -1,12 +1,51 @@
-## tl;dr
+I'm talking about the continuous automatic build of newer versions, as they are released.
 
-* Use `lastversion --format json REPO | jq .spec_tag` in addition to version obtained from `lastversion REPO` to keep your `.spec` files clean and human editable.
-* Generate your `.spec` from a template 
+## tl;dr RPM recipe for building a project from GitHub
+
+Say, we want to build new releases of `lorem/ipsum` from GitHub.
+
+### 1. Create a Jinja-based .spec template:
+
+The essential there is templating the `Version` *and* release tag, e.g.:
+
+```
+Name: ipsum
+Version: {{ version }}
+URL: https://github.com/lorem/ipsum
+Source0: %{url}/archive/{{ spec_tag }}/%{upstream_name}-{{ spec_tag }}.tar.gz
+...
+%prep
+%autosetup -n %{name}-%{version}
+...
+```
+
+Because release URLs are dependent on tags, we must template them. 
+`lastversion` will pass them to the template
+
+### 2. Write a `.yml` with extra info
+
+This is optional, but you may need to get some extra info aside from version to make be passed to spec template, e.g. `ipsum.yml`: 
+
+```
+repo: lorem/ipsum
+description: |
+    What a great package it is!
+```
+
+### 3. Generate your spec
+
+    lastversion --format json lorem/ipsum | jinja2 --format=json ipsum.j2 --strict - > ipsum.spec
+
+or, if you using the `.yml` file:
+
+    lastversion --format json /path/to/ipsum.yml | jinja2 --format=json ipsum.j2 --strict - > ipsum.spec
+
+Now time to build stuff! :-) 
 
 ## Why
 
 You want to build a system that automatically builds new RPM packages, against a given GitHub repository.
-Simply declaring `Version: ` obtained from `lastversion` and checking if it's newer than previously built is not sufficient. You need to also consider that `Source0` URL structure becomes different if the upstream decides to tag a new release in any unusual way. This happens more often than you can't imagine!
+Simply declaring `Version: ` obtained from `lastversion` and checking if it's newer than previously built is not sufficient. You need to also consider that `Source0` URL structure becomes different if the upstream decides to tag a new release in any unusual way. This happens more often than you can't imagine. Release URLs are *git tags dependent*!
 
 ### Example 
 
