@@ -6,18 +6,19 @@ Say, we want to build new releases of `lorem/ipsum` from GitHub.
 
 ### 1. Create a Jinja-based .spec template:
 
-The essential there is templating the `Version` *and* release tag, e.g.:
+Take an existing `.spec` where version is hardcoded, convert it to a template, e.g. rename to `.j2`.
+Then the essential change is change hardcoded `Version: ` and and URL to template variables, like so:
 
-```
+<pre>
 Name: ipsum
-Version: {{ version }}
+Version: <b>{{ version }}</b>
 URL: https://github.com/lorem/ipsum
-Source0: %{url}/archive/{{ spec_tag }}/%{upstream_name}-{{ spec_tag }}.tar.gz
+Source0: %{url}/archive/<b>{{ spec_tag }}</b>/%{upstream_name}-<b>{{ spec_tag }}</b>.tar.gz
 ...
 %prep
 %autosetup -n %{name}-%{version}
 ...
-```
+</pre>
 
 Because release URLs are dependent on tags, we must template them. 
 `lastversion` will pass them to the template
@@ -32,6 +33,13 @@ description: |
     What a great package it is!
 ```
 
+coupled with these lines added to the template:
+
+```
+%description
+{{ description }}
+```
+
 ### 3. Generate your spec
 
     lastversion --format json lorem/ipsum | jinja2 --format=json ipsum.j2 --strict - > ipsum.spec
@@ -39,6 +47,31 @@ description: |
 or, if you using the `.yml` file:
 
     lastversion --format json /path/to/ipsum.yml | jinja2 --format=json ipsum.j2 --strict - > ipsum.spec
+
+The result is a `.spec` file containing the latest release version and correct URL for it!
+
+How does this work?
+
+* `lastversion` fetches information about the latest release as a json, this includes release's fields:
+  * `spec_tag` which is specifically prepared for .spec. The value would be, e.g. `v%{version}` or `foo-%{version`}, etc.
+  * `version` - the well-formatted version number, e.g. `1.0.1`
+* we piped this data to `jinja2` and specify the template file and the output file, `ipsum.spec`.
+
+If you use `.yml` file, then `lastversion` takes `repo: ` value inside it, and uses as `REPO` argument.
+Then any other keys from there are passed for templating.
+
+Our generated .spec file is clean and ready to build:
+
+<pre>
+Name: ipsum
+Version: <b>1.0.1</b>
+URL: https://github.com/lorem/ipsum
+Source0: %{url}/archive/<b>v%{version}</b>/%{name}-<b>v%{version}</b>.tar.gz
+...
+%prep
+%autosetup -n %{name}-%{version}
+...
+</pre>
 
 Now time to build stuff! :-) 
 
