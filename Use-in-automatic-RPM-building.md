@@ -1,3 +1,50 @@
+## Goal
+
+Automatically build RPMs for project releases on GitHub.
+
+### Specific goals
+
+You want to create a system that automatically builds new RPM packages, against a given GitHub repository.
+Simply declaring `Version: ` obtained from `lastversion` and checking if it's newer than previously built is not sufficient to make the auto-build system future-proof.   
+
+You need to also consider that `Source0` URL structure becomes different if the upstream decides to tag a new release in any unusual way. This happens more often than you can't imagine. Release URLs are *git tags dependent*!
+
+### GitHub specifics
+
+Source tarball URLs on GitHub are always git tag-specific, that is the key component of a release source tarball's URL is the git tag and only that. Standard structure:
+
+<pre>
+https://github.com/<em>author</em>/<em>name</em>/archive/<b>tag</b>/<em>name</em>-<b>tag</b>.tar.gz
+</pre>
+
+This is the default format used by `lastversion` also when you use `--source`.  
+`lastversion` makes sure that the URL you get contains a *stable*, well-formatted version inside it. But it's still important to understand that the varying component of URLs in between different releases on GitHub, will always be a git tag. 
+
+Example, `lastversion https://github.com/apache/incubator-pagespeed-ngx`:
+
+<pre>
+https://github.com/apache/<em>incubator-pagespeed-ngx</em>/archive/<b>v1.13.35.2-stable</b>/<em>incubator-pagespeed-ngx</em>-<b>v1.13.35.2-stable</b>.tar.gz
+</pre>
+
+Here, `v1.13.35.2-stable` is the release tag.
+
+Say, you had in your spec, to make it clean and pretty:
+
+```
+Version: 1.13.35.2
+URL: https://github.com/apache/incubator-pagespeed-ngx
+Source0: %{url}/archive/v%{version}-stable.tar.gz#/incubator-pagespeed-ngx-%{version}-stable
+```
+
+Then you're auto-updating `Version:` with the help of `lastversion`. It will work most of the time. But any time a project's author decides on a different release tag format (e.g. `v1.2.3` becomes `release-1.2.3`), you *will* have broken automatic builds. 
+
+Another specific is in the way release tarballs are extracted. For the following link:
+
+<pre>
+
+</pre>
+
+
 I'm talking about the continuous automatic build of newer versions, as they are released.
 
 ## tl;dr RPM recipe for building a project from GitHub
@@ -75,22 +122,9 @@ Source0: %{url}/archive/<b>v%{version}</b>/%{name}-<b>v%{version}</b>.tar.gz
 
 Now time to build stuff! :-) 
 
-## Why
-
-You want to build a system that automatically builds new RPM packages, against a given GitHub repository.
-Simply declaring `Version: ` obtained from `lastversion` and checking if it's newer than previously built is not sufficient. You need to also consider that `Source0` URL structure becomes different if the upstream decides to tag a new release in any unusual way. This happens more often than you can't imagine. Release URLs are *git tags dependent*!
-
 ### Example 
 
-Say, you had in your spec, to make it clean and pretty:
 
-```
-Version: 1.13.35.2
-Source0: https://github.com/apache/incubator-pagespeed-ngx/archive/v%{version}-stable.tar.gz#/incubator-pagespeed-ngx-%{version}-stable
-...
-%prep
-%autosetup 
-```
 
 Next time, they release a new version but this time with `v1.14.0.0` tag (no `stable`) and the clean spec has to be:
 
