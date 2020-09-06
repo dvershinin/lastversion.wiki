@@ -12,4 +12,4 @@ OK, you think you could use another API endpoint to
 Tags *usually* represent a release, however, the API does not sort them chronologically. 
 Moreover, you might get something like "latest-stable" for a tag name's value (typical not just for GitHub).
 
-`lastversion` uses each API endpoint to make a rational decision on what is truly the latest version.
+`lastversion` uses GitHub feeds combined with all the above API endpoints to make a fast and rational decision on what is truly the latest version.
