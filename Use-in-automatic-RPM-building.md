@@ -7,7 +7,7 @@ Automatically build RPMs for project releases on GitHub.
 You want to create a system that automatically builds new RPM packages, against a given GitHub repository.
 Simply declaring `Version: ` obtained from `lastversion` and checking if it's newer than previously built is not sufficient to make the auto-build system future-proof.   
 
-You need to also consider that `Source0` URL structure becomes different if the upstream decides to tag a new release in any unusual way. This happens more often than you can't imagine. Release URLs are *git tags dependent*!
+You need to also consider that the `Source0` URL structure becomes different if the upstream decides to tag a new release in an unusual way. This happens more often than you can't imagine. Release URLs are *git tags dependent*!
 
 ### GitHub specifics
 
@@ -53,7 +53,7 @@ Say, we want to build new releases of `lorem/ipsum` from GitHub.
 
 ### 1. Create a Jinja-based .spec template:
 
-Take an existing `.spec` where version is hardcoded, convert it to a template, e.g. rename to `.j2`.
+Take an existing `.spec` where the version is hardcoded, convert it to a template, e.g. rename to `.j2`.
 Then the essential change is change hardcoded `Version: ` and and URL to template variables, like so:
 
 <pre>
@@ -72,7 +72,7 @@ Because release URLs are dependent on tags, we must template them.
 
 ### 2. Write a `.yml` with extra info
 
-This is optional, but you may need to get some extra info aside from version to make be passed to spec template, e.g. `ipsum.yml`: 
+This is optional, but you may need to get some extra info aside from the version to make be passed to spec template, e.g. `ipsum.yml`: 
 
 ```
 repo: lorem/ipsum
