@@ -74,8 +74,8 @@ The notable change when building a module is an extra `upstream_version` macro. 
 Your `Version:` tag will stay static between different versions, and must have the form that includes macros for the version of the parent software and the module, e.g.:
 
 ```spec
-Version: %{main_version}+%{upstream_version}
+Version: %{nginx_version}+%{upstream_version}
 ```
 
-Updating the parent software version is not in the scope of this article. But you can also use `lastversion` to e.g. create a `-devel` package where the parent software's version is written to the `main_version` macro.
+Updating the parent software version is not in the scope of this article. But you can also use `lastversion` to e.g. create a `-devel` package where the parent software's version is written to the appropriate (in this case, `nginx_version`) macro.
 
